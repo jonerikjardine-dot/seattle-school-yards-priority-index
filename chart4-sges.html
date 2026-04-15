@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Grounds Equity Score — Seattle Public Schools</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf8;
+  --surface: #ffffff;
+  --border: #e4e4df;
+  --border-strong: #c8c8c0;
+  --text: #1a1a18;
+  --text-mid: #555550;
+  --text-faint: #999990;
+  --priority-bg: #fff8f0;
+  --priority-border: #e8a050;
+  --priority-text: #8a4010;
+  --priority-badge: #e85c10;
+  --rank-bg: #e85c10;
+  --rank-text: #ffffff;
+  --green: #2a7a3a;
+  --green-light: #e8f4ea;
+  --red: #c03020;
+  --red-light: #fcecea;
+  --amber: #b06010;
+  --amber-light: #fef4e0;
+  --blue: #1a5a9a;
+  --blue-light: #e4eef8;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px 20px 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+  font-size: 13px;
+}
+
+/* ── HEADER ─────────────────────────────────────── */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--text);
+}
+.header-left h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+.header-left p {
+  font-size: 12px;
+  color: var(--text-mid);
+  margin-top: 4px;
+  line-height: 1.5;
+  max-width: 620px;
+}
+.header-meta {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-faint);
+  line-height: 1.8;
+}
+.header-meta strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ── SUMMARY CARDS ───────────────────────────────── */
+.summary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.card.priority { border-color: var(--priority-border); background: var(--priority-bg); }
+.card-val {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+}
+.card.priority .card-val { color: var(--priority-badge); }
+.card-label {
+  font-size: 10px;
+  color: var(--text-mid);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+}
+
+/* ── METHODOLOGY NOTE ────────────────────────────── */
+.method-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 11.5px;
+  color: var(--text-mid);
+  line-height: 1.6;
+}
+.method-note strong { color: var(--text); }
+
+/* ── CONTROLS ────────────────────────────────────── */
+.controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+.search-wrap input {
+  width: 100%;
+  padding: 6px 10px 6px 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-family: var(--sans);
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+}
+.search-wrap input:focus { border-color: var(--blue); }
+.search-icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-faint);
+  font-size: 12px;
+  pointer-events: none;
+}
+.filter-group { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.filter-label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 2px; }
+.fbtn {
+  font-family: var(--sans);
+  font-size: 11px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  background: var(--surface);
+  cursor: pointer;
+  color: var(--text-mid);
+  transition: all 0.1s;
+  white-space: nowrap;
+}
+.fbtn:hover { border-color: var(--blue); color: var(--blue); }
+.fbtn.active { background: var(--blue); color: white; border-color: var(--blue); }
+.fbtn.priority-filter.active { background: var(--priority-badge); border-color: var(--priority-badge); color: white; }
+
+/* ── TABLE ───────────────────────────────────────── */
+.table-wrap {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+thead th {
+  background: var(--text);
+  color: white;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 10px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+thead th:hover { background: #333; }
+thead th.sorted { background: var(--priority-badge); }
+thead th .sort-arrow { margin-left: 4px; opacity: 0.6; }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.08s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f5f5f0; }
+tbody tr.priority-row { background: var(--priority-bg); }
+tbody tr.priority-row:hover { background: #fdefd8; }
+
+td {
+  padding: 7px 10px;
+  vertical-align: middle;
+}
+
+/* Name cell */
+.name-cell { min-width: 180px; }
+.school-name { font-weight: 500; color: var(--text); font-size: 12px; line-height: 1.2; }
+.school-level {
+  font-size: 10px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-top: 2px;
+}
+
+/* Priority badge */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rank-bg);
+  color: var(--rank-text);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  width: 26px;
+  height: 20px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.rank-cell { text-align: center; width: 44px; }
+.no-rank {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* Metric cells */
+.metric { font-family: var(--mono); font-size: 11.5px; text-align: right; }
+.metric-bar-cell { width: 90px; }
+.bar-wrap { display: flex; align-items: center; gap: 5px; }
+.bar-bg {
+  flex: 1;
+  height: 5px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+.bar-val { font-family: var(--mono); font-size: 10px; min-width: 32px; text-align: right; }
+
+/* EHD rank pill */
+.ehd-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+/* Priority score */
+.priority-score {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--priority-badge);
+}
+
+/* Status tag */
+.status-tag {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.tag-priority { background: var(--priority-badge); color: white; }
+.tag-monitor { background: var(--border); color: var(--text-mid); }
+
+/* Count row */
+.count-row td {
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  background: #f7f7f4;
+  border-top: 1px solid var(--border);
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 32px;
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  color: var(--text-mid);
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+@media (max-width: 700px) {
+  .summary-row { grid-template-columns: 1fr 1fr; }
+  .header { grid-template-columns: 1fr; }
+  .header-meta { text-align: left; }
+  .metric-bar-cell { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>School Grounds Equity Score — Seattle Public Schools</h1>
+    <p>Two-stage priority index for green schoolyard investment across 94 Seattle public schools.
+    Modeled on the LAUSD Green Schoolyards for All methodology. Stage 1 identifies schools with inadequate grounds conditions;
+    Stage 2 ranks by community vulnerability using the Washington Environmental Health Disparities (EHD) index and urban heat intensity.</p>
+  </div>
+  <div class="header-meta">
+    <div><strong>94</strong> schools assessed</div>
+    <div><strong>33</strong> priority eligible</div>
+    <div>Data: Seattle GIS · WA DOH EHD · Climate Central</div>
+    <div>Updated April 2026</div>
+  </div>
+</div>
+
+<div class="summary-row">
+  <div class="card priority">
+    <div class="card-val">33</div>
+    <div class="card-label">Priority-eligible schools<br>(35% of district)</div>
+  </div>
+  <div class="card">
+    <div class="card-val">3</div>
+    <div class="card-label">Schools in EHD rank 10<br>census tracts (max burden)</div>
+  </div>
+  <div class="card">
+    <div class="card-val">8.2°F</div>
+    <div class="card-label">Mean UHI — priority schools<br>above rural baseline</div>
+  </div>
+  <div class="card">
+    <div class="card-val">72%</div>
+    <div class="card-label">Mean impervious surface<br>priority-eligible schools</div>
+  </div>
+</div>
+
+<div class="method-note">
+  <strong>Methodology:</strong>
+  <strong>Stage 1 — Eligibility gate:</strong> Schools with impervious surface ≥55% AND tree canopy &lt;15% qualify as priority candidates.
+  These thresholds reflect inadequate school grounds conditions based on Seattle's actual data distribution. Washington State has no established minimum standard for school grounds green coverage; this analysis adapts the LAUSD Green Schoolyards for All framework and recommends establishing such a standard as a policy priority.
+  <strong>Stage 2 — Priority ranking:</strong> Among eligible schools, priority score = 75% WA EHD Cumulative Rank + 25% UHI intensity, both normalized 0–100. Higher score = greater urgency. This mirrors LAUSD's weighting of CalEnviroScreen (75%) and Extreme Heat (25%), substituting Washington's certified environmental justice tool.
+  <strong>Original SGES</strong> (4-variable equal-weight composite, higher = better conditions) is retained for reference.
+</div>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="search" placeholder="Search school name…" oninput="render()">
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Show</span>
+    <button class="fbtn priority-filter active" onclick="setShow('all',this)">All 94</button>
+    <button class="fbtn priority-filter" onclick="setShow('priority',this)">Priority only</button>
+    <button class="fbtn priority-filter" onclick="setShow('monitor',this)">Not eligible</button>
+  </div>
+  <div class="filter-group">
+    <span class="filter-label">Level</span>
+    <button class="fbtn active" onclick="setLevel('all',this)">All</button>
+    <button class="fbtn" onclick="setLevel('ELEMENTARY',this)">Elem.</button>
+    <button class="fbtn" onclick="setLevel('MIDDLE',this)">Middle</button>
+    <button class="fbtn" onclick="setLevel('HIGH',this)">High</button>
+    <button class="fbtn" onclick="setLevel('K-8',this)">K-8</button>
+  </div>
+</div>
+
+<div class="table-wrap">
+<table id="sges-table">
+<thead>
+<tr>
+  <th onclick="sortBy('rank')" title="Priority rank within eligible pool">Rank <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('name')">School <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('priority_score')" title="Stage 2 priority score: 75% EHD + 25% UHI (eligible schools only)">Priority Score <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('ehd')" title="WA EHD Cumulative Rank (1–10, 10=most burdened census tract)">EHD Rank <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('uhi')" title="Urban heat island intensity °F above rural baseline">UHI °F <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('imperv')" class="metric-bar-cell" title="Impervious surface %">Impervious % <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('canopy')" class="metric-bar-cell" title="Tree canopy %">Canopy % <span class="sort-arrow">↕</span></th>
+  <th onclick="sortBy('sges')" title="Original SGES: 4-variable equal-weight composite (higher=better conditions)">SGES <span class="sort-arrow">↕</span></th>
+  <th>Status</th>
+</tr>
+</thead>
+<tbody id="table-body"></tbody>
+</table>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--priority-badge)"></div> Priority-eligible school (imperv ≥55% AND canopy &lt;15%)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:var(--border)"></div> Not eligible — below threshold on one or both conditions</div>
+  <div class="legend-item"><span style="font-family:var(--mono);font-size:10px;color:var(--priority-badge);font-weight:600">#1</span> Priority rank within eligible pool (lower = more urgent)</div>
+  <div class="legend-item">EHD = WA Environmental Health Disparities rank, 1–10</div>
+  <div class="legend-item">SGES = original 4-variable School Grounds Equity Score (reference only)</div>
+</div>
+
+<script>
+const SCHOOLS = [
+  {
+    "name": "John Rogers Elem.",
+    "raw_name": "JOHN ROGERS ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 13.0,
+    "canopy": 23.5,
+    "uhi": 8.0,
+    "tes": 100,
+    "ehd": 1,
+    "sges": 79.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "BF Day Elem.",
+    "raw_name": "BF DAY ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 22.1,
+    "canopy": 33.0,
+    "uhi": 7.9,
+    "tes": 96,
+    "ehd": 2,
+    "sges": 78.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 13.6
+  },
+  {
+    "name": "Lawton Elem.",
+    "raw_name": "LAWTON ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 30.6,
+    "canopy": 29.1,
+    "uhi": 7.9,
+    "tes": 98,
+    "ehd": 1,
+    "sges": 75.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Cooper Elem.",
+    "raw_name": "COOPER ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 32.3,
+    "canopy": 13.2,
+    "uhi": 7.4,
+    "tes": 100,
+    "ehd": 6,
+    "sges": 70.7,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 45.2
+  },
+  {
+    "name": "Nathan Hale High",
+    "raw_name": "NATHAN HALE HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 27.4,
+    "canopy": 14.7,
+    "uhi": 8.1,
+    "tes": 99,
+    "ehd": 3,
+    "sges": 69.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 22.7
+  },
+  {
+    "name": "Wedgwood Elem.",
+    "raw_name": "WEDGWOOD ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 26.3,
+    "canopy": 13.9,
+    "uhi": 7.9,
+    "tes": 97,
+    "ehd": 2,
+    "sges": 68.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 13.6
+  },
+  {
+    "name": "Bryant Elem.",
+    "raw_name": "BRYANT ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 35.5,
+    "canopy": 15.8,
+    "uhi": 8.1,
+    "tes": 100,
+    "ehd": 1,
+    "sges": 68.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 6.0
+  },
+  {
+    "name": "Jane Adams Middle",
+    "raw_name": "JANE ADAMS MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 18.8,
+    "canopy": 6.5,
+    "uhi": 7.3,
+    "tes": 95,
+    "ehd": 3,
+    "sges": 68.3,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 19.8
+  },
+  {
+    "name": "Schmitz Park Elem.",
+    "raw_name": "SCHMITZ PARK ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 52.4,
+    "canopy": 26.6,
+    "uhi": 8.1,
+    "tes": 100,
+    "ehd": 1,
+    "sges": 67.6,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 6.0
+  },
+  {
+    "name": "Dearborn Pk Elem.",
+    "raw_name": "DEARBORN PK ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 19.1,
+    "canopy": 55.5,
+    "uhi": 12.6,
+    "tes": 90,
+    "ehd": 7,
+    "sges": 67.5,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 71.8
+  },
+  {
+    "name": "Sacajawea Elem.",
+    "raw_name": "SACAJAWEA ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 41.5,
+    "canopy": 19.3,
+    "uhi": 8.0,
+    "tes": 99,
+    "ehd": 6,
+    "sges": 67.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 47.3
+  },
+  {
+    "name": "Cedar Elem.",
+    "raw_name": "CEDAR ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 28.3,
+    "canopy": 29.0,
+    "uhi": 9.2,
+    "tes": 93,
+    "ehd": 6,
+    "sges": 66.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 51.5
+  },
+  {
+    "name": "McGilvra Elem.",
+    "raw_name": "MCGILVRA  ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 38.0,
+    "canopy": 13.1,
+    "uhi": 6.9,
+    "tes": 95,
+    "ehd": 2,
+    "sges": 66.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 10.1
+  },
+  {
+    "name": "Kimball Elem.",
+    "raw_name": "KIMBALL ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 35.3,
+    "canopy": 26.8,
+    "uhi": 8.1,
+    "tes": 90,
+    "ehd": 8,
+    "sges": 64.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 64.3
+  },
+  {
+    "name": "Genesee Hill Elem.",
+    "raw_name": "GENESEE HILL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 38.0,
+    "canopy": 17.6,
+    "uhi": 8.0,
+    "tes": 93,
+    "ehd": 1,
+    "sges": 62.7,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Greenwood Elem.",
+    "raw_name": "GREENWOOD ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 50.1,
+    "canopy": 18.1,
+    "uhi": 7.9,
+    "tes": 97,
+    "ehd": 1,
+    "sges": 62.6,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Nathan Eckstein Middle",
+    "raw_name": "NATHAN ECKSTEIN MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 31.3,
+    "canopy": 14.9,
+    "uhi": 7.9,
+    "tes": 91,
+    "ehd": 1,
+    "sges": 62.3,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Salmon Bay School K-8",
+    "raw_name": "SALMON BAY SCHOOL K-8",
+    "level": "K-8",
+    "imperv": 46.1,
+    "canopy": 13.7,
+    "uhi": 7.9,
+    "tes": 97,
+    "ehd": 1,
+    "sges": 62.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Cleveland High",
+    "raw_name": "CLEVELAND HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 40.0,
+    "canopy": 29.7,
+    "uhi": 6.4,
+    "tes": 80,
+    "ehd": 7,
+    "sges": 61.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 50.0
+  },
+  {
+    "name": "Gatewood Elem.",
+    "raw_name": "GATEWOOD ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 49.4,
+    "canopy": 15.9,
+    "uhi": 8.0,
+    "tes": 97,
+    "ehd": 3,
+    "sges": 61.5,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 22.3
+  },
+  {
+    "name": "John Hay Elem.",
+    "raw_name": "JOHN HAY ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 55.3,
+    "canopy": 21.3,
+    "uhi": 9.0,
+    "tes": 100,
+    "ehd": 1,
+    "sges": 61.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 9.2
+  },
+  {
+    "name": "View Ridge Elem.",
+    "raw_name": "VIEW RIDGE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 32.0,
+    "canopy": 11.0,
+    "uhi": 8.0,
+    "tes": 92,
+    "ehd": 1,
+    "sges": 60.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Cascadia Elem. (Wilson Pacific Element",
+    "raw_name": "CASCADIA ELEMENTARY SCHOOL (WILSON PACIFIC ELEMENT",
+    "level": "ELEMENTARY",
+    "imperv": 19.9,
+    "canopy": 2.2,
+    "uhi": 7.9,
+    "tes": 90,
+    "ehd": 3,
+    "sges": 59.6,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 21.9
+  },
+  {
+    "name": "Whitworth Elem.",
+    "raw_name": "WHITWORTH ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 46.7,
+    "canopy": 13.1,
+    "uhi": 8.0,
+    "tes": 95,
+    "ehd": 6,
+    "sges": 59.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 47.3
+  },
+  {
+    "name": "Columbia Inter Agency High",
+    "raw_name": "COLUMBIA INTER AGENCY HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 47.0,
+    "canopy": 11.8,
+    "uhi": 7.6,
+    "tes": 93,
+    "ehd": 2,
+    "sges": 58.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 12.6
+  },
+  {
+    "name": "Ingraham High",
+    "raw_name": "INGRAHAM HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 33.3,
+    "canopy": 14.5,
+    "uhi": 8.1,
+    "tes": 88,
+    "ehd": 6,
+    "sges": 58.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 47.7
+  },
+  {
+    "name": "Robert Eagle Staff Middle",
+    "raw_name": "ROBERT EAGLE STAFF MIDDLE SCHOOL (WILSON PACIFIC M",
+    "level": "MIDDLE",
+    "imperv": 23.8,
+    "canopy": 1.5,
+    "uhi": 7.9,
+    "tes": 90,
+    "ehd": 3,
+    "sges": 57.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 21.9
+  },
+  {
+    "name": "Louisa Boren K-8",
+    "raw_name": "LOUISA BOREN K-8",
+    "level": "K-8",
+    "imperv": 33.8,
+    "canopy": 22.6,
+    "uhi": 11.4,
+    "tes": 97,
+    "ehd": 7,
+    "sges": 57.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 67.6
+  },
+  {
+    "name": "West Woodland Elem.",
+    "raw_name": "WEST WOODLAND ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 58.8,
+    "canopy": 18.4,
+    "uhi": 7.9,
+    "tes": 94,
+    "ehd": 1,
+    "sges": 57.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Sand Point Elem.",
+    "raw_name": "SAND POINT ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 58.6,
+    "canopy": 18.9,
+    "uhi": 8.0,
+    "tes": 94,
+    "ehd": 1,
+    "sges": 57.1,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Hazel Wolf Elem.",
+    "raw_name": "Hazel Wolf ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 41.1,
+    "canopy": 5.7,
+    "uhi": 8.0,
+    "tes": 94,
+    "ehd": 6,
+    "sges": 57.1,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 47.3
+  },
+  {
+    "name": "John Muir Elem.",
+    "raw_name": "JOHN MUIR ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 52.5,
+    "canopy": 15.4,
+    "uhi": 8.0,
+    "tes": 93,
+    "ehd": 7,
+    "sges": 56.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 55.6
+  },
+  {
+    "name": "Stephen Decatur Elememntary School",
+    "raw_name": "STEPHEN DECATUR ELEMEMNTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 50.9,
+    "canopy": 4.7,
+    "uhi": 8.0,
+    "tes": 98,
+    "ehd": 1,
+    "sges": 56.7,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Leschi Elemntary School",
+    "raw_name": "LESCHI  ELEMNTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 63.4,
+    "canopy": 12.5,
+    "uhi": 8.1,
+    "tes": 99,
+    "ehd": 4,
+    "sges": 56.6,
+    "eligible": true,
+    "priority_rank": 18,
+    "priority_score": 31.0
+  },
+  {
+    "name": "Wing Luke Elem.",
+    "raw_name": "WING LUKE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 45.0,
+    "canopy": 7.1,
+    "uhi": 8.0,
+    "tes": 94,
+    "ehd": 10,
+    "sges": 56.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 80.6
+  },
+  {
+    "name": "Thurgood Marshall Elem.",
+    "raw_name": "THURGOOD MARSHALL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 45.6,
+    "canopy": 5.4,
+    "uhi": 6.8,
+    "tes": 90,
+    "ehd": 7,
+    "sges": 56.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 51.4
+  },
+  {
+    "name": "Seattle Elem.",
+    "raw_name": "SEATTLE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 71.3,
+    "canopy": 16.1,
+    "uhi": 8.2,
+    "tes": 100,
+    "ehd": 1,
+    "sges": 56.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 6.3
+  },
+  {
+    "name": "Lowell Elem.",
+    "raw_name": "LOWELL ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 77.3,
+    "canopy": 18.1,
+    "uhi": 8.1,
+    "tes": 100,
+    "ehd": 3,
+    "sges": 55.3,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 22.7
+  },
+  {
+    "name": "Roosevelt High",
+    "raw_name": "ROOSEVELT HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 59.5,
+    "canopy": 6.9,
+    "uhi": 7.9,
+    "tes": 97,
+    "ehd": 2,
+    "sges": 54.3,
+    "eligible": true,
+    "priority_rank": 25,
+    "priority_score": 13.6
+  },
+  {
+    "name": "Fairmount Park Elem.",
+    "raw_name": "FAIRMOUNT PARK ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 59.7,
+    "canopy": 19.4,
+    "uhi": 7.9,
+    "tes": 90,
+    "ehd": 3,
+    "sges": 53.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 21.9
+  },
+  {
+    "name": "Chief Sealth International High & Denny Int",
+    "raw_name": "CHIEF SEALTH INTERNATIONAL HIGH SCHOOL & DENNY INT",
+    "level": "HIGH",
+    "imperv": 58.1,
+    "canopy": 12.2,
+    "uhi": 8.0,
+    "tes": 93,
+    "ehd": 8,
+    "sges": 53.4,
+    "eligible": true,
+    "priority_rank": 7,
+    "priority_score": 64.0
+  },
+  {
+    "name": "Queen Anne Elem.",
+    "raw_name": "QUEEN ANNE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 74.9,
+    "canopy": 10.4,
+    "uhi": 8.0,
+    "tes": 100,
+    "ehd": 2,
+    "sges": 52.9,
+    "eligible": true,
+    "priority_rank": 24,
+    "priority_score": 14.0
+  },
+  {
+    "name": "Lincoln High",
+    "raw_name": "LINCOLN HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 73.4,
+    "canopy": 13.3,
+    "uhi": 7.9,
+    "tes": 97,
+    "ehd": 5,
+    "sges": 52.6,
+    "eligible": true,
+    "priority_rank": 15,
+    "priority_score": 38.6
+  },
+  {
+    "name": "Hawthorne Elem.",
+    "raw_name": "HAWTHORNE ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 48.2,
+    "canopy": 10.2,
+    "uhi": 8.0,
+    "tes": 89,
+    "ehd": 5,
+    "sges": 52.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 39.0
+  },
+  {
+    "name": "NOVA High",
+    "raw_name": "NOVA HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 40.9,
+    "canopy": 11.1,
+    "uhi": 9.6,
+    "tes": 92,
+    "ehd": 7,
+    "sges": 52.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 61.3
+  },
+  {
+    "name": "Marcus Whitman Middle",
+    "raw_name": "MARCUS WHITMAN MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 35.9,
+    "canopy": 8.3,
+    "uhi": 8.0,
+    "tes": 85,
+    "ehd": 1,
+    "sges": 52.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "McDonald International Elem.",
+    "raw_name": "MCDONALD INTERNATIONAL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 54.2,
+    "canopy": 6.7,
+    "uhi": 7.9,
+    "tes": 92,
+    "ehd": 2,
+    "sges": 51.7,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 13.6
+  },
+  {
+    "name": "Madrona Elem.",
+    "raw_name": "MADRONA ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 68.1,
+    "canopy": 4.6,
+    "uhi": 7.3,
+    "tes": 96,
+    "ehd": 4,
+    "sges": 51.6,
+    "eligible": true,
+    "priority_rank": 20,
+    "priority_score": 28.2
+  },
+  {
+    "name": "West Seattle High",
+    "raw_name": "WEST SEATTLE HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 66.8,
+    "canopy": 14.7,
+    "uhi": 8.0,
+    "tes": 93,
+    "ehd": 6,
+    "sges": 51.6,
+    "eligible": true,
+    "priority_rank": 11,
+    "priority_score": 47.3
+  },
+  {
+    "name": "Ballard High",
+    "raw_name": "BALLARD HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 55.3,
+    "canopy": 9.0,
+    "uhi": 7.9,
+    "tes": 91,
+    "ehd": 3,
+    "sges": 51.5,
+    "eligible": true,
+    "priority_rank": 22,
+    "priority_score": 21.9
+  },
+  {
+    "name": "Arbor Heights Elem.",
+    "raw_name": "ARBOR HEIGHTS ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 53.1,
+    "canopy": 5.6,
+    "uhi": 8.0,
+    "tes": 92,
+    "ehd": 3,
+    "sges": 51.2,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 22.3
+  },
+  {
+    "name": "Frantz H Coe Elem.",
+    "raw_name": "FRANTZ H COE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 75.7,
+    "canopy": 16.1,
+    "uhi": 8.0,
+    "tes": 95,
+    "ehd": 1,
+    "sges": 51.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Adams Elem.",
+    "raw_name": "ADAMS ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 58.1,
+    "canopy": 27.0,
+    "uhi": 11.4,
+    "tes": 96,
+    "ehd": 1,
+    "sges": 50.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 17.6
+  },
+  {
+    "name": "Montlake Elem.",
+    "raw_name": "MONTLAKE  ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 71.2,
+    "canopy": 12.3,
+    "uhi": 8.0,
+    "tes": 95,
+    "ehd": 3,
+    "sges": 50.8,
+    "eligible": true,
+    "priority_rank": 21,
+    "priority_score": 22.3
+  },
+  {
+    "name": "James Madison Middle",
+    "raw_name": "JAMES MADISON MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 56.2,
+    "canopy": 7.0,
+    "uhi": 8.0,
+    "tes": 92,
+    "ehd": 1,
+    "sges": 50.8,
+    "eligible": true,
+    "priority_rank": 28,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Thornton Creek Elem.",
+    "raw_name": "THORNTON CREEK ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 74.5,
+    "canopy": 8.4,
+    "uhi": 8.0,
+    "tes": 98,
+    "ehd": 1,
+    "sges": 50.5,
+    "eligible": true,
+    "priority_rank": 29,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Seattle World High",
+    "raw_name": "SEATTLE WORLD HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 53.4,
+    "canopy": 10.1,
+    "uhi": 10.4,
+    "tes": 98,
+    "ehd": 7,
+    "sges": 49.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 64.1
+  },
+  {
+    "name": "Greenlake Elem.",
+    "raw_name": "GREENLAKE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 55.1,
+    "canopy": 19.8,
+    "uhi": 11.6,
+    "tes": 98,
+    "ehd": 3,
+    "sges": 49.5,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 35.0
+  },
+  {
+    "name": "North Beach School",
+    "raw_name": "NORTH BEACH SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 41.6,
+    "canopy": 6.0,
+    "uhi": 8.0,
+    "tes": 85,
+    "ehd": 1,
+    "sges": 49.3,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Roxhill Elem.",
+    "raw_name": "ROXHILL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 54.1,
+    "canopy": 7.6,
+    "uhi": 8.0,
+    "tes": 88,
+    "ehd": 7,
+    "sges": 48.4,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 55.6
+  },
+  {
+    "name": "Magnolia Elem.",
+    "raw_name": "MAGNOLIA ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 72.8,
+    "canopy": 6.1,
+    "uhi": 8.0,
+    "tes": 96,
+    "ehd": 5,
+    "sges": 48.2,
+    "eligible": true,
+    "priority_rank": 14,
+    "priority_score": 39.0
+  },
+  {
+    "name": "Bagley Elem.",
+    "raw_name": "BAGLEY ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 59.8,
+    "canopy": 12.3,
+    "uhi": 7.9,
+    "tes": 87,
+    "ehd": 1,
+    "sges": 48.1,
+    "eligible": true,
+    "priority_rank": 31,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Rainier View Elem.",
+    "raw_name": "RAINIER VIEW ELEMENTARY",
+    "level": "ELEMENTARY",
+    "imperv": 38.5,
+    "canopy": 8.2,
+    "uhi": 8.0,
+    "tes": 81,
+    "ehd": 9,
+    "sges": 47.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 72.3
+  },
+  {
+    "name": "McClure Middle",
+    "raw_name": "MCCLURE MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 86.5,
+    "canopy": 11.5,
+    "uhi": 7.9,
+    "tes": 97,
+    "ehd": 1,
+    "sges": 47.3,
+    "eligible": true,
+    "priority_rank": 32,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Whittier Elem.",
+    "raw_name": "WHITTIER ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 73.3,
+    "canopy": 8.8,
+    "uhi": 7.9,
+    "tes": 93,
+    "ehd": 1,
+    "sges": 47.1,
+    "eligible": true,
+    "priority_rank": 33,
+    "priority_score": 5.3
+  },
+  {
+    "name": "Alki Elem.",
+    "raw_name": "ALKI ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 69.9,
+    "canopy": 20.2,
+    "uhi": 7.9,
+    "tes": 85,
+    "ehd": 4,
+    "sges": 46.5,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 30.3
+  },
+  {
+    "name": "Concord Elem.",
+    "raw_name": "CONCORD ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 32.2,
+    "canopy": 13.5,
+    "uhi": 8.1,
+    "tes": 74,
+    "ehd": 10,
+    "sges": 46.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 81.0
+  },
+  {
+    "name": "Broadview Thomas Elem.",
+    "raw_name": "BROADVIEW THOMAS ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 44.4,
+    "canopy": 22.8,
+    "uhi": 11.6,
+    "tes": 88,
+    "ehd": 7,
+    "sges": 45.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 68.3
+  },
+  {
+    "name": "Garfield High",
+    "raw_name": "GARFIELD HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 48.7,
+    "canopy": 2.7,
+    "uhi": 9.6,
+    "tes": 92,
+    "ehd": 7,
+    "sges": 45.8,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 61.3
+  },
+  {
+    "name": "Lafayette Elem School",
+    "raw_name": "LAFAYETTE ELEM SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 72.2,
+    "canopy": 3.6,
+    "uhi": 8.0,
+    "tes": 93,
+    "ehd": 6,
+    "sges": 44.7,
+    "eligible": true,
+    "priority_rank": 12,
+    "priority_score": 47.3
+  },
+  {
+    "name": "Olympic View Elem.",
+    "raw_name": "OLYMPIC VIEW ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 33.6,
+    "canopy": 10.2,
+    "uhi": 12.6,
+    "tes": 93,
+    "ehd": 3,
+    "sges": 44.6,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 38.5
+  },
+  {
+    "name": "Maple Elem.",
+    "raw_name": "MAPLE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 40.4,
+    "canopy": 9.6,
+    "uhi": 8.1,
+    "tes": 77,
+    "ehd": 9,
+    "sges": 44.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 72.7
+  },
+  {
+    "name": "Rainier Beach High",
+    "raw_name": "RAINIER BEACH HIGH SCHOOL",
+    "level": "HIGH",
+    "imperv": 42.8,
+    "canopy": 8.6,
+    "uhi": 8.0,
+    "tes": 78,
+    "ehd": 10,
+    "sges": 44.0,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 80.6
+  },
+  {
+    "name": "Graham Hill Elem.",
+    "raw_name": "GRAHAM HILL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 51.4,
+    "canopy": 18.0,
+    "uhi": 11.6,
+    "tes": 91,
+    "ehd": 8,
+    "sges": 43.9,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 76.6
+  },
+  {
+    "name": "Loyal Heights Elem.",
+    "raw_name": "LOYAL HEIGHTS ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 83.1,
+    "canopy": 6.1,
+    "uhi": 8.0,
+    "tes": 95,
+    "ehd": 1,
+    "sges": 43.9,
+    "eligible": true,
+    "priority_rank": 30,
+    "priority_score": 5.6
+  },
+  {
+    "name": "Hamilton Middle",
+    "raw_name": "HAMILTON MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 86.8,
+    "canopy": 0.5,
+    "uhi": 7.9,
+    "tes": 98,
+    "ehd": 5,
+    "sges": 43.0,
+    "eligible": true,
+    "priority_rank": 16,
+    "priority_score": 38.6
+  },
+  {
+    "name": "Laurelhurst Elem.",
+    "raw_name": "LAURELHURST ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 78.2,
+    "canopy": 7.0,
+    "uhi": 8.5,
+    "tes": 93,
+    "ehd": 1,
+    "sges": 42.5,
+    "eligible": true,
+    "priority_rank": 27,
+    "priority_score": 7.4
+  },
+  {
+    "name": "Meany Middle",
+    "raw_name": "MEANY MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 79.6,
+    "canopy": 8.7,
+    "uhi": 9.9,
+    "tes": 98,
+    "ehd": 1,
+    "sges": 42.1,
+    "eligible": true,
+    "priority_rank": 26,
+    "priority_score": 12.3
+  },
+  {
+    "name": "Northgate Elem.",
+    "raw_name": "NORTHGATE ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 76.6,
+    "canopy": 10.3,
+    "uhi": 8.1,
+    "tes": 88,
+    "ehd": 6,
+    "sges": 41.6,
+    "eligible": true,
+    "priority_rank": 10,
+    "priority_score": 47.7
+  },
+  {
+    "name": "John Marshall School",
+    "raw_name": "JOHN MARSHALL SCHOOL",
+    "level": "OTHER",
+    "imperv": 73.3,
+    "canopy": 13.6,
+    "uhi": 8.2,
+    "tes": 85,
+    "ehd": 4,
+    "sges": 41.3,
+    "eligible": true,
+    "priority_rank": 17,
+    "priority_score": 31.3
+  },
+  {
+    "name": "Highland Park Elem.",
+    "raw_name": "HIGHLAND PARK ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 75.5,
+    "canopy": 5.6,
+    "uhi": 8.0,
+    "tes": 89,
+    "ehd": 9,
+    "sges": 41.1,
+    "eligible": true,
+    "priority_rank": 5,
+    "priority_score": 72.3
+  },
+  {
+    "name": "Van Asselt Elem.",
+    "raw_name": "VAN ASSELT ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 36.0,
+    "canopy": 9.8,
+    "uhi": 8.1,
+    "tes": 71,
+    "ehd": 8,
+    "sges": 40.5,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 64.3
+  },
+  {
+    "name": "Emerson Elem School",
+    "raw_name": "EMERSON ELEM SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 72.8,
+    "canopy": 11.1,
+    "uhi": 9.2,
+    "tes": 89,
+    "ehd": 10,
+    "sges": 40.3,
+    "eligible": true,
+    "priority_rank": 1,
+    "priority_score": 84.9
+  },
+  {
+    "name": "Brighton Elem.",
+    "raw_name": "BRIGHTON ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 64.5,
+    "canopy": 7.0,
+    "uhi": 8.2,
+    "tes": 83,
+    "ehd": 9,
+    "sges": 39.5,
+    "eligible": true,
+    "priority_rank": 4,
+    "priority_score": 73.0
+  },
+  {
+    "name": "Dunlap Elem.",
+    "raw_name": "DUNLAP ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 63.1,
+    "canopy": 12.3,
+    "uhi": 8.0,
+    "tes": 78,
+    "ehd": 10,
+    "sges": 38.8,
+    "eligible": true,
+    "priority_rank": 2,
+    "priority_score": 80.6
+  },
+  {
+    "name": "Olympic Hill Elem.",
+    "raw_name": "OLYMPIC HILL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 51.1,
+    "canopy": 3.8,
+    "uhi": 11.8,
+    "tes": 93,
+    "ehd": 4,
+    "sges": 38.6,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 44.0
+  },
+  {
+    "name": "E.C. Hughes Elem.",
+    "raw_name": "E.C. HUGHES ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 86.3,
+    "canopy": 2.3,
+    "uhi": 8.0,
+    "tes": 92,
+    "ehd": 4,
+    "sges": 38.5,
+    "eligible": true,
+    "priority_rank": 19,
+    "priority_score": 30.6
+  },
+  {
+    "name": "TOPS K-8 @ Seward",
+    "raw_name": "TOPS K-8 @ SEWARD",
+    "level": "K-8",
+    "imperv": 86.9,
+    "canopy": 6.6,
+    "uhi": 7.7,
+    "tes": 87,
+    "ehd": 3,
+    "sges": 37.0,
+    "eligible": true,
+    "priority_rank": 23,
+    "priority_score": 21.2
+  },
+  {
+    "name": "Beacon Hill Elem.",
+    "raw_name": "BEACON HILL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 81.4,
+    "canopy": 8.9,
+    "uhi": 7.9,
+    "tes": 84,
+    "ehd": 7,
+    "sges": 36.6,
+    "eligible": true,
+    "priority_rank": 8,
+    "priority_score": 55.3
+  },
+  {
+    "name": "South Shore K-8",
+    "raw_name": "SOUTH SHORE K-8",
+    "level": "K-8",
+    "imperv": 67.9,
+    "canopy": 9.7,
+    "uhi": 8.0,
+    "tes": 78,
+    "ehd": 10,
+    "sges": 36.0,
+    "eligible": true,
+    "priority_rank": 3,
+    "priority_score": 80.6
+  },
+  {
+    "name": "John Stanford Int'l Elem.",
+    "raw_name": "JOHN STANFORD INTERNATIONAL ELEMENTARY SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 61.7,
+    "canopy": 13.9,
+    "uhi": 11.6,
+    "tes": 86,
+    "ehd": 5,
+    "sges": 34.2,
+    "eligible": true,
+    "priority_rank": 9,
+    "priority_score": 51.6
+  },
+  {
+    "name": "Gatzert Elem School",
+    "raw_name": "GATZERT ELEM SCHOOL",
+    "level": "ELEMENTARY",
+    "imperv": 43.3,
+    "canopy": 16.3,
+    "uhi": 13.5,
+    "tes": 84,
+    "ehd": 9,
+    "sges": 33.1,
+    "eligible": false,
+    "priority_rank": null,
+    "priority_score": 91.7
+  },
+  {
+    "name": "Aki Kurose Middle",
+    "raw_name": "AKI KUROSE MIDDLE SCHOOL",
+    "level": "MIDDLE",
+    "imperv": 71.7,
+    "canopy": 2.7,
+    "uhi": 8.0,
+    "tes": 79,
+    "ehd": 6,
+    "sges": 32.4,
+    "eligible": true,
+    "priority_rank": 13,
+    "priority_score": 47.3
+  },
+  {
+    "name": "Asa Mercer Int'l Middle",
+    "raw_name": "ASA MERCER INTERNATIONAL MIDDLE SCHOOLS",
+    "level": "MIDDLE",
+    "imperv": 82.0,
+    "canopy": 10.8,
+    "uhi": 8.1,
+    "tes": 79,
+    "ehd": 8,
+    "sges": 32.2,
+    "eligible": true,
+    "priority_rank": 6,
+    "priority_score": 64.3
+  }
+];
+
+// ── STATE ────────────────────────────────────────────────
+let showFilter = 'all';
+let levelFilter = 'all';
+let sortCol = 'rank';
+let sortAsc = true;
+
+function setShow(val, btn) {
+  showFilter = val;
+  document.querySelectorAll('.priority-filter').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function setLevel(val, btn) {
+  levelFilter = val;
+  document.querySelectorAll('.filter-group:last-child .fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function sortBy(col) {
+  if (sortCol === col) { sortAsc = !sortAsc; }
+  else { sortCol = col; sortAsc = col === 'name'; }
+  document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+  render();
+}
+
+// ── COLORS ──────────────────────────────────────────────
+function impervColor(v) {
+  if (v >= 75) return '#c03020';
+  if (v >= 55) return '#e07030';
+  if (v >= 35) return '#d4a020';
+  return '#2a7a3a';
+}
+function canopyColor(v) {
+  if (v >= 25) return '#2a7a3a';
+  if (v >= 15) return '#5a9a4a';
+  if (v >= 5)  return '#d4a020';
+  return '#c03020';
+}
+function ehdColor(v) {
+  if (v >= 9) return { bg:'#c03020', color:'white' };
+  if (v >= 7) return { bg:'#e07030', color:'white' };
+  if (v >= 5) return { bg:'#d4a020', color:'#1a1a18' };
+  if (v >= 3) return { bg:'#c8c8c0', color:'#1a1a18' };
+  return { bg:'#e8f4ea', color:'#2a7a3a' };
+}
+function sgesColor(v) {
+  if (v >= 65) return '#2a7a3a';
+  if (v >= 50) return '#5a9a4a';
+  if (v >= 40) return '#d4a020';
+  return '#c03020';
+}
+
+function barCell(val, max, colorFn) {
+  const pct = Math.min(100, (val / max) * 100);
+  const col = colorFn(val);
+  return `<td class="metric-bar-cell">
+    <div class="bar-wrap">
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      <span class="bar-val" style="color:${col}">${val.toFixed(1)}%</span>
+    </div>
+  </td>`;
+}
+
+// ── RENDER ──────────────────────────────────────────────
+function render() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+
+  let rows = SCHOOLS.filter(s => {
+    if (q && !s.name.toLowerCase().includes(q)) return false;
+    if (levelFilter !== 'all' && s.level !== levelFilter) return false;
+    if (showFilter === 'priority' && !s.eligible) return false;
+    if (showFilter === 'monitor' && s.eligible) return false;
+    return true;
+  });
+
+  // Sort
+  rows.sort((a, b) => {
+    let va, vb;
+    if (sortCol === 'rank') {
+      va = a.eligible ? (a.priority_rank || 999) : 999;
+      vb = b.eligible ? (b.priority_rank || 999) : 999;
+    } else if (sortCol === 'name') {
+      va = a.name; vb = b.name;
+    } else if (sortCol === 'priority_score') {
+      va = a.priority_score || 0; vb = b.priority_score || 0;
+    } else {
+      va = a[sortCol] ?? 0; vb = b[sortCol] ?? 0;
+    }
+    if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortAsc ? va - vb : vb - va;
+  });
+
+  const tbody = document.getElementById('table-body');
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-state">No schools match your filters.</td></tr>`;
+    return;
+  }
+
+  // Update sorted column highlight
+  const cols = ['rank','name','priority_score','ehd','uhi','imperv','canopy','sges','status'];
+  document.querySelectorAll('thead th').forEach((th, i) => {
+    th.classList.toggle('sorted', cols[i] === sortCol);
+    const arrow = th.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = cols[i] === sortCol ? (sortAsc ? '↑' : '↓') : '↕';
+  });
+
+  let html = '';
+  rows.forEach(s => {
+    const isPriority = s.eligible;
+    const ec = ehdColor(s.ehd || 1);
+    const rankCell = isPriority
+      ? `<td class="rank-cell"><span class="rank-badge">#${s.priority_rank}</span></td>`
+      : `<td class="rank-cell"><span class="no-rank">—</span></td>`;
+
+    const priorityScoreCell = isPriority
+      ? `<td><span class="priority-score">${s.priority_score.toFixed(1)}</span></td>`
+      : `<td><span class="no-rank" style="text-align:left;display:block">—</span></td>`;
+
+    const statusCell = isPriority
+      ? `<td><span class="status-tag tag-priority">Priority</span></td>`
+      : `<td><span class="status-tag tag-monitor">Reference</span></td>`;
+
+    html += `<tr class="${isPriority ? 'priority-row' : ''}">
+      ${rankCell}
+      <td class="name-cell">
+        <div class="school-name">${s.name}</div>
+        <div class="school-level">${s.level === 'ELEMENTARY' ? 'Elementary' : s.level === 'MIDDLE' ? 'Middle School' : s.level === 'HIGH' ? 'High School' : s.level}</div>
+      </td>
+      ${priorityScoreCell}
+      <td><span class="ehd-pill" style="background:${ec.bg};color:${ec.color}">${s.ehd}</span></td>
+      <td class="metric" style="color:${s.uhi >= 10 ? '#c03020' : s.uhi >= 8 ? '#e07030' : '#555550'}">${s.uhi.toFixed(1)}°</td>
+      ${barCell(s.imperv, 100, impervColor)}
+      ${barCell(s.canopy, 50, canopyColor)}
+      <td class="metric" style="color:${sgesColor(s.sges)}">${s.sges.toFixed(1)}</td>
+      ${statusCell}
+    </tr>`;
+  });
+
+  html += `<tr class="count-row"><td colspan="9">Showing ${rows.length} of 94 schools — ${rows.filter(r=>r.eligible).length} priority-eligible</td></tr>`;
+
+  tbody.innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
